@@ -61,8 +61,17 @@ public class MainActivity extends Activity {
         } else super.onActivityResult(req, res, data);
     }
 
+    private long lastBackTime = 0;
+
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        // 1) go back through the in-app (WebView) history first
+        if (web.canGoBack()) { web.goBack(); return; }
+        // 2) at the top of the history: don't close the app on a single back —
+        //    require a second back within 2s so menus/pages never exit by accident
+        long now = System.currentTimeMillis();
+        if (now - lastBackTime < 2000) { super.onBackPressed(); return; }
+        lastBackTime = now;
+        android.widget.Toast.makeText(this, "আবার back চাপুন অ্যাপ বন্ধ করতে", android.widget.Toast.LENGTH_SHORT).show();
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 }
